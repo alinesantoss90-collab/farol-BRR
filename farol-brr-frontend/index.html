@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAROL BRR | Gestão Regulatória</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f5f9;color:#24344d}
+header{background:#102b46;color:white;padding:24px 40px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:26px;letter-spacing:1px}
+header p{color:#b8c9d9;margin-top:6px}
+.container{padding:30px 40px}
+h2{margin-bottom:8px}
+.subtitulo{color:#718096;margin-bottom:25px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:30px}
+.card,.painel{background:white;padding:24px;border-radius:10px;box-shadow:0 2px 8px #0000000d}
+.card{border-left:5px solid #168a9b}
+.card span{color:#718096;font-size:13px}
+.card strong{display:block;font-size:25px;margin-top:12px}
+.painel{margin-bottom:25px}
+.formulario{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.campo label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+.campo input,.campo select{width:100%;padding:11px;border:1px solid #ccd5df;border-radius:6px;font-size:14px;background:white}
+button{background:#137f91;color:white;border:0;border-radius:6px;padding:12px 22px;cursor:pointer;font-weight:bold;margin-top:20px}
+button:hover{background:#0e6270}
+table{width:100%;border-collapse:collapse;margin-top:20px;font-size:13px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #e8edf2}
+th{background:#f5f8fb;color:#52647a}
+.status{background:#fff0d6;color:#946000;padding:6px 10px;border-radius:15px;font-size:12px}
+.mensagem{margin-top:15px;font-weight:bold}
+footer{padding:25px 40px;color:#8794a5;font-size:12px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.formulario{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.cards,.formulario{grid-template-columns:1fr}.container{padding:20px}.painel{overflow-x:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>FAROL BRR</h1><p>Gestão Regulatória de Ativos | Transmissão de Energia</p></div>
+  <div>SGR • MVP 2026</div>
+</header>
+<main class="container">
+<h2>Painel Executivo</h2>
+<p class="subtitulo">Visão geral da base de ativos regulatórios</p>
+<section class="cards">
+  <div class="card"><span>Ativos cadastrados</span><strong id="total">--</strong></div>
+  <div class="card"><span>Elegíveis</span><strong id="elegiveis">--</strong></div>
+  <div class="card"><span>Pendentes</span><strong id="pendentes">--</strong></div>
+  <div class="card"><span>Valor bruto cadastrado</span><strong id="valor">--</strong></div>
+</section>
+<section class="painel">
+<h2>Cadastro de ativo</h2>
+<p class="subtitulo">Registro individual de informações patrimoniais e regulatórias</p>
+<form id="formAtivo">
+<div class="formulario">
+  <div class="campo"><label>Código do ativo *</label><input name="codigo" required></div>
+  <div class="campo"><label>Equipamento *</label><input name="equipamento" required></div>
+  <div class="campo"><label>Subestação *</label><input name="subestacao" required></div>
+  <div class="campo"><label>Tensão</label><input name="tensao"></div>
+  <div class="campo"><label>Potência</label><input name="potencia"></div>
+  <div class="campo"><label>Fabricante</label><input name="fabricante"></div>
+  <div class="campo"><label>Situação *</label><select name="situacao" required><option value="EM_OPERACAO">Em operação</option><option value="EM_MANUTENCAO">Em manutenção</option><option value="DESATIVADO">Desativado</option></select></div>
+  <div class="campo"><label>TUC</label><input name="tuc"></div>
+  <div class="campo"><label>UC</label><input name="uc"></div>
+  <div class="campo"><label>UAR</label><input name="uar"></div>
+  <div class="campo"><label>Data de incorporação</label><input type="date" name="data_incorporacao"></div>
+  <div class="campo"><label>Valor bruto (R$)</label><input type="number" step="0.01" min="0" name="valor_bruto"></div>
+  <div class="campo"><label>Depreciação acumulada (R$)</label><input type="number" step="0.01" min="0" name="depreciacao"></div>
+  <div class="campo"><label>Critério de valoração</label><select name="metodo_valoracao"><option value="NAO_IDENTIFICADO">Não identificado</option><option value="BANCO_DE_PRECOS">Banco de preços</option><option value="VOC">VOC</option></select></div>
+  <div class="campo"><label>Status do módulo</label><select name="status_modulo"><option value="NAO_IDENTIFICADO">Não identificado</option><option value="COMPLETO">Completo</option><option value="INCOMPLETO">Incompleto</option></select></div>
+  <div class="campo"><label>Elegibilidade</label><select name="elegibilidade"><option value="PENDENTE">Pendente</option><option value="ELEGIVEL">Elegível</option><option value="NAO_ELEGIVEL">Não elegível</option></select></div>
+  <div class="campo"><label>Documento de referência</label><input name="documento_referencia"></div>
+  <div class="campo"><label>Observações</label><input name="observacoes"></div>
+</div>
+<button type="submit">Cadastrar ativo</button>
+<div class="mensagem" id="mensagem"></div>
+</form>
+</section>
+<section class="painel">
+<h2>Base patrimonial</h2>
+<p class="subtitulo">Consulta dos ativos cadastrados no sistema</p>
+<table>
+<thead><tr><th>Código</th><th>Equipamento</th><th>Subestação</th><th>Valoração</th><th>Módulo</th><th>Elegibilidade</th><th>Valor bruto</th></tr></thead>
+<tbody id="tabelaAtivos"><tr><td colspan="7">Carregando ativos...</td></tr></tbody>
+</table>
+</section>
+</main>
+<footer>FAROL BRR | Protótipo acadêmico | Dados ilustrativos para demonstração</footer>
+<script>
+const API = "http://127.0.0.1:5000";
+
+async function carregarAtivos(){
+  try{
+    const resposta=await fetch(`${API}/ativos`);
+    if(!resposta.ok) throw new Error("Falha na consulta da API");
+    const ativos=await resposta.json();
+    document.getElementById("total").textContent=ativos.length;
+    document.getElementById("elegiveis").textContent=ativos.filter(a=>a.elegibilidade==="ELEGIVEL").length;
+    document.getElementById("pendentes").textContent=ativos.filter(a=>a.elegibilidade==="PENDENTE").length;
+    const total=ativos.reduce((soma,a)=>soma+(Number(a.valor_bruto)||0),0);
+    document.getElementById("valor").textContent=total.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+    const tabela=document.getElementById("tabelaAtivos");
+    if(!ativos.length){tabela.innerHTML='<tr><td colspan="7">Nenhum ativo cadastrado.</td></tr>';return;}
+    tabela.innerHTML=ativos.map(a=>`<tr><td>${a.codigo}</td><td>${a.equipamento}</td><td>${a.subestacao}</td><td>${a.metodo_valoracao}</td><td>${a.status_modulo}</td><td><span class="status">${a.elegibilidade}</span></td><td>${(Number(a.valor_bruto)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</td></tr>`).join("");
+  }catch(erro){
+    document.getElementById("total").textContent="—";
+    document.getElementById("elegiveis").textContent="—";
+    document.getElementById("pendentes").textContent="—";
+    document.getElementById("valor").textContent="—";
+    document.getElementById("tabelaAtivos").innerHTML='<tr><td colspan="7">Não foi possível conectar à API. Verifique se o Flask está ligado.</td></tr>';
+  }
+}
+
+document.getElementById("formAtivo").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const dados=Object.fromEntries(new FormData(this).entries());
+  dados.valor_bruto=dados.valor_bruto?Number(dados.valor_bruto):0;
+  dados.depreciacao=dados.depreciacao?Number(dados.depreciacao):0;
+  try{
+    const resposta=await fetch(`${API}/ativos`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(dados)});
+    const resultado=await resposta.json();
+    if(!resposta.ok) throw new Error(resultado.erro||resultado.mensagem||"Não foi possível cadastrar.");
+    document.getElementById("mensagem").textContent="Ativo cadastrado com sucesso!";
+    document.getElementById("mensagem").style.color="green";
+    this.reset();
+    await carregarAtivos();
+  }catch(erro){
+    document.getElementById("mensagem").textContent=erro.message;
+    document.getElementById("mensagem").style.color="red";
+  }
+});
+carregarAtivos();
+</script>
+</body>
+</html>
